@@ -1,0 +1,32 @@
+# =============================================================================
+# .gitignore for the Django Blog project
+# =============================================================================
+
+# ── SQLite database ───────────────────────────────────────────────────────────
+# Contains all user data, hashed passwords, and posts.
+# NEVER commit this to a public repo.
+db.sqlite3
+
+# ── Environment variables file ────────────────────────────────────────────────
+# This file stores the Django SECRET_KEY and other secrets (see .env.example).
+.env
+
+# ── Python bytecode / cache ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# ── Virtual environments ──────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+
+# ── Django static files (collected for production) ───────────────────────────
+staticfiles/
+static_collected/
+
+# ── OS-specific junk ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

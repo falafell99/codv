@@ -1,0 +1,150 @@
+<!-- templates/base.html
+     The master layout. Every other template extends this one.
+     It provides the navbar, flash messages, and main content block.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Django Blog{% endblock %}</title>
+
+  <!-- Simple inline CSS — no extra files needed -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f4f6f8;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: #2c3e50;
+      color: #fff;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav a { color: #ecf0f1; text-decoration: none; font-weight: 500; }
+    nav a:hover { color: #3498db; }
+    nav .brand { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.03em; }
+    nav .nav-links { display: flex; gap: 1rem; align-items: center; }
+
+    /* ── Flash messages ── */
+    .messages { list-style: none; padding: 0.75rem 1.5rem; }
+    .messages li {
+      background: #d4edda; border-left: 4px solid #28a745;
+      padding: 0.6rem 1rem; border-radius: 4px; margin-bottom: 0.4rem;
+    }
+
+    /* ── Page content ── */
+    main { max-width: 860px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
+
+    /* ── Cards (post previews) ── */
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      padding: 1.4rem 1.6rem;
+      margin-bottom: 1.2rem;
+    }
+    .card h2 { margin-bottom: 0.3rem; }
+    .card h2 a { color: #2c3e50; text-decoration: none; }
+    .card h2 a:hover { color: #3498db; }
+    .card .meta { font-size: 0.82rem; color: #888; margin-bottom: 0.7rem; }
+    .card p   { line-height: 1.6; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-block;
+      padding: 0.45rem 1rem;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary  { background: #3498db; color: #fff; }
+    .btn-primary:hover  { background: #2980b9; }
+    .btn-success  { background: #27ae60; color: #fff; }
+    .btn-success:hover  { background: #219a52; }
+    .btn-danger   { background: #e74c3c; color: #fff; }
+    .btn-danger:hover   { background: #c0392b; }
+    .btn-secondary{ background: #95a5a6; color: #fff; }
+    .btn-secondary:hover{ background: #7f8c8d; }
+
+    /* ── Forms ── */
+    .form-card { background:#fff; border-radius:8px; padding:2rem; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+    .form-group { margin-bottom: 1.1rem; }
+    label { display:block; font-weight:600; margin-bottom:0.3rem; }
+    .form-control {
+      width: 100%; padding: 0.5rem 0.75rem;
+      border: 1px solid #ccc; border-radius: 5px;
+      font-size: 1rem; font-family: inherit;
+    }
+    .form-control:focus { outline: none; border-color: #3498db; box-shadow: 0 0 0 2px rgba(52,152,219,0.2); }
+    .form-actions { display:flex; gap:0.8rem; margin-top:1.2rem; }
+
+    /* ── Pagination ── */
+    .pagination { display:flex; gap:0.5rem; margin-top:1.5rem; }
+    .pagination a, .pagination span {
+      padding:0.4rem 0.8rem; border-radius:4px;
+      background:#fff; border:1px solid #ddd; text-decoration:none; color:#333;
+    }
+    .pagination .current { background:#2c3e50; color:#fff; border-color:#2c3e50; }
+
+    /* ── Footer ── */
+    footer { text-align:center; padding:1rem; font-size:0.8rem; color:#aaa; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation bar ── -->
+<nav>
+  <a class="brand" href="{% url 'blog:post_list' %}">📝 Django Blog</a>
+  <div class="nav-links">
+    <a href="{% url 'blog:post_list' %}">Home</a>
+    {% if user.is_authenticated %}
+      <!-- Show the logged-in username and a link to write a new post -->
+      <a href="{% url 'blog:post_create' %}" class="btn btn-success">+ New Post</a>
+      <span style="color:#bdc3c7">Hi, {{ user.username }}</span>
+      <!-- Django's built-in logout requires a POST for security -->
+      <form method="post" action="{% url 'logout' %}" style="margin:0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary">Logout</button>
+      </form>
+    {% else %}
+      <!-- Show both Login and Register links for anonymous visitors -->
+      <a href="{% url 'blog:register' %}" class="btn btn-success">Register</a>
+      <a href="{% url 'login' %}" class="btn btn-primary">Login</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ── Flash messages (e.g. "Post created successfully") ── -->
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<!-- ── Page-specific content ── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer>Django Blog &copy; 2024 — Built with Django {{ django_version }}</footer>
+
+</body>
+</html>

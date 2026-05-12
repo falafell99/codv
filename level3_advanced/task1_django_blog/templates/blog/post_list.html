@@ -1,0 +1,70 @@
+<!-- templates/blog/post_list.html
+     Homepage: shows all blog posts as cards with pagination.
+     Extends base.html and fills in the 'content' block.
+-->
+{% extends "base.html" %}
+
+{% block title %}All Posts — Django Blog{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+  <h1 style="font-size:1.8rem;">Latest Posts</h1>
+  {% if user.is_authenticated %}
+    <a href="{% url 'blog:post_create' %}" class="btn btn-success">+ New Post</a>
+  {% endif %}
+</div>
+
+<!-- Loop over all posts passed by PostListView (context name = 'posts') -->
+{% if posts %}
+  {% for post in posts %}
+    <div class="card">
+      <h2><a href="{% url 'blog:post_detail' post.pk %}">{{ post.title }}</a></h2>
+      <p class="meta">
+        ✍️ {{ post.author.username }} &nbsp;·&nbsp;
+        🗓 {{ post.created_at|date:"F j, Y" }}
+      </p>
+      <!-- Show a short preview (first 200 characters) of the content -->
+      <p>{{ post.content|truncatechars:200 }}</p>
+      <div style="margin-top:0.9rem; display:flex; gap:0.6rem; align-items:center;">
+        <a href="{% url 'blog:post_detail' post.pk %}" class="btn btn-primary">Read more →</a>
+
+        <!-- Edit / Delete buttons only visible to the post's author -->
+        {% if user == post.author %}
+          <a href="{% url 'blog:post_update' post.pk %}" class="btn btn-secondary">Edit</a>
+          <a href="{% url 'blog:post_delete' post.pk %}" class="btn btn-danger">Delete</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <!-- ── Pagination controls ── -->
+  {% if is_paginated %}
+    <div class="pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}">&laquo; Prev</a>
+      {% endif %}
+
+      <span class="current">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      </span>
+
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Next &raquo;</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+{% else %}
+  <!-- No posts exist yet -->
+  <div class="card" style="text-align:center; color:#888;">
+    <p>No posts yet.</p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'blog:post_create' %}" class="btn btn-success" style="margin-top:1rem;">Be the first to write one!</a>
+    {% else %}
+      <p style="margin-top:0.5rem;"><a href="{% url 'login' %}">Log in</a> to write a post.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

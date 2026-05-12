@@ -1,0 +1,55 @@
+<!-- templates/blog/post_form.html
+     Reused for BOTH creating a new post (PostCreateView)
+     and editing an existing post (PostUpdateView).
+     Django automatically passes the form as 'form' in the context.
+-->
+{% extends "base.html" %}
+
+{% block title %}
+  {% if object %}Edit Post{% else %}New Post{% endif %} — Django Blog
+{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+  <!-- Heading changes depending on whether we are creating or editing -->
+  <h1 style="margin-bottom:1.5rem; font-size:1.6rem;">
+    {% if object %}✏️ Edit Post{% else %}✍️ New Post{% endif %}
+  </h1>
+
+  <!-- The form posts to the same URL it was loaded from.
+       {% csrf_token %} is required by Django for security (CSRF protection). -->
+  <form method="post">
+    {% csrf_token %}
+
+    <!-- Render each form field manually for full control over HTML structure -->
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        <!-- Show field-level validation errors if any -->
+        {% if field.errors %}
+          <p style="color:#e74c3c; font-size:0.85rem; margin-top:0.3rem;">
+            {{ field.errors|join:", " }}
+          </p>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success">
+        {% if object %}Save changes{% else %}Publish post{% endif %}
+      </button>
+      <!-- Cancel goes back to the post detail (if editing) or homepage (if creating) -->
+      {% if object %}
+        <a href="{% url 'blog:post_detail' object.pk %}" class="btn btn-secondary">Cancel</a>
+      {% else %}
+        <a href="{% url 'blog:post_list' %}" class="btn btn-secondary">Cancel</a>
+      {% endif %}
+    </div>
+
+  </form>
+</div>
+
+{% endblock %}

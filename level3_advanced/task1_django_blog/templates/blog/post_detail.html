@@ -1,0 +1,45 @@
+<!-- templates/blog/post_detail.html
+     Displays a single post in full.
+     Context variable: 'post' (set by PostDetailView)
+-->
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} — Django Blog{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+  <!-- Post title -->
+  <h1 style="font-size:1.9rem; margin-bottom:0.4rem;">{{ post.title }}</h1>
+
+  <!-- Author and date metadata -->
+  <p class="meta">
+    ✍️ {{ post.author.username }} &nbsp;·&nbsp;
+    🗓 {{ post.created_at|date:"F j, Y, g:i a" }}
+    {% if post.updated_at != post.created_at %}
+      &nbsp;·&nbsp; ✏️ Edited {{ post.updated_at|date:"F j, Y" }}
+    {% endif %}
+  </p>
+
+  <hr style="margin:1rem 0; border:none; border-top:1px solid #eee;">
+
+  <!-- Full post body — linebreaksbr converts \n to <br> -->
+  <div style="line-height:1.8; font-size:1.05rem;">
+    {{ post.content|linebreaksbr }}
+  </div>
+
+  <!-- Action buttons -->
+  <div style="margin-top:1.5rem; display:flex; gap:0.7rem; flex-wrap:wrap;">
+    <a href="{% url 'blog:post_list' %}" class="btn btn-secondary">← Back to all posts</a>
+
+    <!-- Edit/Delete only shown to the post's author -->
+    {% if user == post.author %}
+      <a href="{% url 'blog:post_update' post.pk %}" class="btn btn-primary">Edit post</a>
+      <a href="{% url 'blog:post_delete' post.pk %}" class="btn btn-danger">Delete post</a>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

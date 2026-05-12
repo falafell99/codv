@@ -1,0 +1,33 @@
+<!-- templates/blog/post_confirm_delete.html
+     Django's DeleteView shows this page on GET.
+     The actual deletion happens on POST (when the button is clicked).
+     Context variable: 'post' (set by PostDeleteView)
+-->
+{% extends "base.html" %}
+
+{% block title %}Delete "{{ post.title }}" — Django Blog{% endblock %}
+
+{% block content %}
+
+<div class="form-card" style="max-width:520px; margin:auto; text-align:center;">
+
+  <h1 style="font-size:1.6rem; margin-bottom:1rem;">🗑️ Delete Post</h1>
+
+  <p style="font-size:1.05rem; margin-bottom:1.5rem;">
+    Are you sure you want to permanently delete<br>
+    <strong>"{{ post.title }}"</strong>?<br>
+    <span style="color:#e74c3c;">This action cannot be undone.</span>
+  </p>
+
+  <!-- POST to the same URL triggers the actual deletion in DeleteView -->
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions" style="justify-content:center;">
+      <button type="submit" class="btn btn-danger">Yes, delete it</button>
+      <a href="{% url 'blog:post_detail' post.pk %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+
+</div>
+
+{% endblock %}

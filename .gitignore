@@ -1,0 +1,27 @@
+# .gitignore for the whole codveda project
+# =========================================
+
+# ── Django blog database (contains user data & passwords) ────────────────────
+level3_advanced/task1_django_blog/db.sqlite3
+
+# ── Django secret key & environment files ────────────────────────────────────
+level3_advanced/task1_django_blog/.env
+**/.env
+
+# ── To-Do list saved tasks (personal data, optional to exclude) ──────────────
+level2_intermediate/task1_todo_list/tasks.json
+
+# ── Scraped CSV files (generated output, not source code) ────────────────────
+level2_intermediate/task2_data_scraper/headlines_*.csv
+
+# ── Fernet secret key files ──────────────────────────────────────────────────
+level3_advanced/task2_encryption/*.key
+
+# ── Python bytecode ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyc
+
+# ── OS-specific ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
